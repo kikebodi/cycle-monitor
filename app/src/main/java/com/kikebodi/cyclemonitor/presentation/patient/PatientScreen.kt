@@ -67,12 +67,16 @@ import com.kikebodi.cyclemonitor.presentation.components.NameDialog
 import com.kikebodi.cyclemonitor.presentation.components.PeriodDatePickerDialog
 import com.kikebodi.cyclemonitor.presentation.components.PhaseDot
 import com.kikebodi.cyclemonitor.presentation.components.PhaseLegend
+import com.kikebodi.cyclemonitor.presentation.components.ScoreMeter
 import com.kikebodi.cyclemonitor.presentation.components.SoftCard
+import com.kikebodi.cyclemonitor.presentation.components.confidenceReasons
+import com.kikebodi.cyclemonitor.presentation.components.scoreLevel
 import com.kikebodi.cyclemonitor.presentation.components.cycleLengthSourceText
 import com.kikebodi.cyclemonitor.presentation.components.relativeDays
 import com.kikebodi.cyclemonitor.presentation.dashboard.PhaseRow
 import com.kikebodi.cyclemonitor.presentation.dashboard.ProjectedNote
 import com.kikebodi.cyclemonitor.presentation.theme.LocalPhasePalette
+import com.kikebodi.cyclemonitor.presentation.theme.ScoreColors
 import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -183,6 +187,7 @@ fun PatientScreen(
             item(key = "ring") { RingCard(state.estimate) }
             state.estimate?.let { estimate ->
                 item(key = "figures") { FiguresCard(estimate, state.today) }
+                item(key = "scores") { ScoresCard(estimate) }
             }
             if (state.history.isNotEmpty()) {
                 item(key = "history") {
@@ -350,6 +355,30 @@ private fun FiguresCard(estimate: CycleEstimate, today: LocalDate) {
                 label = stringResource(R.string.cycle_length),
                 value = pluralStringResource(R.plurals.day_count, estimate.cycleLength.days, estimate.cycleLength.days),
                 caption = cycleLengthSourceText(estimate.cycleLength),
+                large = true,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ScoresCard(estimate: CycleEstimate) {
+    SoftCard(Modifier.fillMaxWidth(), contentPadding = 22.dp) {
+        Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            ScoreMeter(
+                label = stringResource(R.string.libido_index),
+                score = estimate.libidoIndex,
+                color = ScoreColors.Libido,
+                caption = stringResource(R.string.libido_caption, scoreLevel(estimate.libidoIndex)),
+                large = true,
+                modifier = Modifier.weight(1f),
+            )
+            ScoreMeter(
+                label = stringResource(R.string.confidence),
+                score = estimate.predictionConfidence,
+                color = ScoreColors.Confidence,
+                caption = scoreLevel(estimate.predictionConfidence) + " · " + confidenceReasons(estimate),
                 large = true,
                 modifier = Modifier.weight(1f),
             )

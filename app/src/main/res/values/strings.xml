@@ -47,7 +47,26 @@
         <item quantity="one">Average of %d cycle</item>
         <item quantity="other">Average of %d cycles</item>
     </plurals>
-    <string name="disclaimer">Calendar-based estimates, not a clinical confirmation. Ovulation is placed 14 days before the next expected period and the fertile window covers the 5 days up to it. With one recorded date a 28-day cycle is assumed. If no newer period is recorded, regular cycles are assumed to continue (no pregnancy or delay).</string>
+    <string name="libido_index">Hormonal libido index</string>
+    <string name="libido_index_short">Libido index</string>
+    <string name="confidence">Prediction confidence</string>
+    <string name="confidence_short">Confidence</string>
+    <string name="score_out_of">/100</string>
+    <string name="level_high">High</string>
+    <string name="level_moderate">Moderate</string>
+    <string name="level_low">Low</string>
+    <string name="libido_caption">%1$s · typically peaks the day before ovulation</string>
+    <string name="confidence_one_date">One date recorded</string>
+    <plurals name="confidence_cycles">
+        <item quantity="one">%d recorded cycle</item>
+        <item quantity="other">%d recorded cycles</item>
+    </plurals>
+    <string name="confidence_variability">varies ±%1$d days</string>
+    <plurals name="confidence_projected">
+        <item quantity="one">projected %d cycle ahead</item>
+        <item quantity="other">projected %d cycles ahead</item>
+    </plurals>
+    <string name="disclaimer">Calendar-based estimates, not a clinical confirmation. Ovulation is placed 14 days before the next expected period and the fertile window covers the 5 days up to it. With one recorded date a 28-day cycle is assumed. If no newer period is recorded, regular cycles are assumed to continue (no pregnancy or delay). The libido index models the typical hormonal pattern across a cycle; it is not a measurement of the individual patient. Prediction confidence rises with more recorded cycles and falls with irregular cycles or long projections.</string>
 
     <!-- Patient -->
     <string name="record_period">Record period start</string>

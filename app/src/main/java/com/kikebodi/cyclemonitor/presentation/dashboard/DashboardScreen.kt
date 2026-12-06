@@ -59,9 +59,11 @@ import com.kikebodi.cyclemonitor.presentation.components.Figure
 import com.kikebodi.cyclemonitor.presentation.components.NameDialog
 import com.kikebodi.cyclemonitor.presentation.components.PhaseChip
 import com.kikebodi.cyclemonitor.presentation.components.PhaseLegend
+import com.kikebodi.cyclemonitor.presentation.components.ScoreMeter
 import com.kikebodi.cyclemonitor.presentation.components.SoftCard
 import com.kikebodi.cyclemonitor.presentation.components.relativeDays
 import com.kikebodi.cyclemonitor.presentation.theme.LocalPhasePalette
+import com.kikebodi.cyclemonitor.presentation.theme.ScoreColors
 import java.time.LocalDate
 
 @Composable
@@ -253,6 +255,23 @@ private fun PatientCardView(
                     label = stringResource(R.string.fertile_window),
                     value = DateText.range(estimate.fertileWindowStart, estimate.fertileWindowEnd),
                     modifier = Modifier.weight(1.3f),
+                )
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(20.dp),
+                modifier = Modifier.padding(top = 14.dp),
+            ) {
+                ScoreMeter(
+                    label = stringResource(R.string.libido_index_short),
+                    score = estimate.libidoIndex,
+                    color = ScoreColors.Libido,
+                    modifier = Modifier.weight(1f),
+                )
+                ScoreMeter(
+                    label = stringResource(R.string.confidence_short),
+                    score = estimate.predictionConfidence,
+                    color = ScoreColors.Confidence,
+                    modifier = Modifier.weight(1f),
                 )
             }
             if (estimate.isProjected) ProjectedNote(estimate, Modifier.padding(top = 12.dp))

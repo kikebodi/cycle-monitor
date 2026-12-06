@@ -66,6 +66,12 @@ private val DarkPhases = PhasePalette(
 
 val LocalPhasePalette = staticCompositionLocalOf { LightPhases }
 
+/** Accents for the two 0–100 scores, distinct from the phase colours. */
+object ScoreColors {
+    val Libido = Color(0xFFE38AA2)
+    val Confidence = Color(0xFF8496B8)
+}
+
 // ---- Material scheme ------------------------------------------------------------------------
 
 private val LightScheme = lightColorScheme(

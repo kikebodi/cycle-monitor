@@ -3,6 +3,7 @@ package com.kikebodi.cyclemonitor.domain.cycle
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 enum class CyclePhase { MENSTRUATION, FOLLICULAR, FERTILE, OVULATION, LUTEAL }
 
@@ -21,6 +22,8 @@ data class CycleLength(
     val days: Int,
     val source: CycleLengthSource,
     val measuredCycles: Int,
+    /** Standard deviation of the measured cycle lengths, in days (0 with fewer than two). */
+    val variabilityDays: Double = 0.0,
 )
 
 /**
@@ -73,6 +76,10 @@ data class CycleEstimate(
     val ovulation: LocalDate,
     val fertileWindowStart: LocalDate,
     val fertileWindowEnd: LocalDate,
+    /** 0–100, see [CycleIndicators.libidoIndex]. */
+    val libidoIndex: Int,
+    /** 0–100, see [CycleIndicators.predictionConfidence]. */
+    val predictionConfidence: Int,
 ) {
     val timeline: CycleTimeline get() = CycleTimeline(cycleLength.days)
     val isProjected: Boolean get() = projectedCycles > 0
@@ -91,10 +98,12 @@ object CycleCalculator {
             return CycleLength(DEFAULT_CYCLE_LENGTH, CycleLengthSource.DEFAULT, measuredCycles = 0)
         }
         val intervals = sorted.zipWithNext { a, b -> ChronoUnit.DAYS.between(a, b).toInt() }
+        val mean = intervals.average()
         return CycleLength(
-            days = intervals.average().roundToInt(),
+            days = mean.roundToInt(),
             source = if (intervals.size == 1) CycleLengthSource.MEASURED else CycleLengthSource.AVERAGE,
             measuredCycles = intervals.size,
+            variabilityDays = sqrt(intervals.sumOf { (it - mean) * (it - mean) } / intervals.size),
         )
     }
 
@@ -126,6 +135,8 @@ object CycleCalculator {
             ovulation = cycleStart.plusDays(timeline.ovulationDay - 1L),
             fertileWindowStart = cycleStart.plusDays(timeline.fertileStartDay - 1L),
             fertileWindowEnd = cycleStart.plusDays(timeline.ovulationDay - 1L),
+            libidoIndex = CycleIndicators.libidoIndex(timeline, day),
+            predictionConfidence = CycleIndicators.predictionConfidence(length, projectedCycles),
         )
     }
 }
