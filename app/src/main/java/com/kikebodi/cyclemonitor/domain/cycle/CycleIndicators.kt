@@ -18,10 +18,14 @@ object CycleIndicators {
      * Lowest during menstruation and the late luteal phase, rising through the fertile window
      * and peaking the day before estimated ovulation (the oestrogen peak).
      */
-    fun libidoIndex(timeline: CycleTimeline, dayOfCycle: Int): Int {
-        val fromPeak = dayOfCycle - (timeline.ovulationDay - 1).toDouble()
+    fun libidoIndex(timeline: CycleTimeline, dayOfCycle: Int): Int =
+        libidoLevel(timeline, dayOfCycle.toDouble()).roundToInt().coerceIn(0, 100)
+
+    /** Unrounded curve behind [libidoIndex], defined for fractional days so it can be drawn smoothly. */
+    fun libidoLevel(timeline: CycleTimeline, day: Double): Double {
+        val fromPeak = day - (timeline.ovulationDay - 1)
         val bump = exp(-(fromPeak * fromPeak) / (2 * LIBIDO_SPREAD_DAYS * LIBIDO_SPREAD_DAYS))
-        return (LIBIDO_FLOOR + LIBIDO_PEAK_GAIN * bump).roundToInt().coerceIn(0, 100)
+        return LIBIDO_FLOOR + LIBIDO_PEAK_GAIN * bump
     }
 
     /**

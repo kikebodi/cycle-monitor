@@ -27,11 +27,14 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
-/** One recorded start, newest first. [lengthDays] is how long that cycle lasted, if it has ended. */
+/** One recorded start, newest first. [lengthDays] is the gap to the next recorded start, if any. */
 data class HistoryItem(
     val periodStart: PeriodStart,
     val lengthDays: Int?,
-)
+) {
+    /** False when the gap is too long or short to be one cycle, so it is left out of the average. */
+    val countsAsCycle: Boolean get() = lengthDays?.let(CycleCalculator::isMeasurableCycle) ?: false
+}
 
 data class PatientUiState(
     val loading: Boolean = true,

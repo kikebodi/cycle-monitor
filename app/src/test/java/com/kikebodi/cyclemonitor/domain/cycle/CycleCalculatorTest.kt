@@ -166,6 +166,41 @@ class CycleCalculatorTest {
         assertEquals(0, after.projectedCycles)
     }
 
+    // --- Implausible intervals --------------------------------------------------------------
+
+    @Test
+    fun `a long gap with unrecorded periods is not used as a cycle length`() {
+        // 11 Jul -> 6 Dec is 148 days: about five cycles that were never recorded.
+        val e = CycleCalculator.estimate(listOf(d("2026-07-11"), d("2026-12-06")), d("2026-12-06"))!!
+        assertEquals(28, e.cycleLength.days)
+        assertEquals(CycleLengthSource.DEFAULT, e.cycleLength.source)
+        assertEquals(1, e.dayOfCycle)
+    }
+
+    @Test
+    fun `a long gap is skipped but real cycles still count`() {
+        // 117-day gap, then a real 30-day cycle
+        val starts = listOf(d("2026-06-01"), d("2026-09-26"), d("2026-10-26"))
+        val length = CycleCalculator.cycleLength(starts)
+        assertEquals(30, length.days)
+        assertEquals(CycleLengthSource.MEASURED, length.source)
+        assertEquals(1, length.measuredCycles)
+    }
+
+    @Test
+    fun `intervals at the plausible limits are counted`() {
+        assertEquals(15, CycleCalculator.cycleLength(listOf(d("2026-11-01"), d("2026-11-16"))).days)
+        assertEquals(45, CycleCalculator.cycleLength(listOf(d("2026-10-01"), d("2026-11-15"))).days)
+        assertEquals(CycleLengthSource.DEFAULT, CycleCalculator.cycleLength(listOf(d("2026-10-01"), d("2026-11-16"))).source)
+    }
+
+    @Test
+    fun `starts a few days apart are not used as a cycle length`() {
+        val length = CycleCalculator.cycleLength(listOf(d("2026-11-01"), d("2026-11-03")))
+        assertEquals(28, length.days)
+        assertEquals(CycleLengthSource.DEFAULT, length.source)
+    }
+
     // --- Projection when no recent period is recorded -------------------------------------
 
     @Test
@@ -216,8 +251,8 @@ class CycleCalculatorTest {
     @Test
     fun `correcting a wrong date recalculates the estimate`() {
         val today = d("2026-12-06")
-        val wrong = CycleCalculator.estimate(listOf(d("2026-10-01"), d("2026-10-11")), today)!!
-        assertEquals(10, wrong.cycleLength.days)
+        val wrong = CycleCalculator.estimate(listOf(d("2026-10-01"), d("2026-10-25")), today)!!
+        assertEquals(24, wrong.cycleLength.days)
 
         val corrected = CycleCalculator.estimate(listOf(d("2026-10-01"), d("2026-11-01")), today)!!
         assertEquals(31, corrected.cycleLength.days)

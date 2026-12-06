@@ -63,6 +63,7 @@ import com.kikebodi.cyclemonitor.presentation.components.ConfirmDeleteDialog
 import com.kikebodi.cyclemonitor.presentation.components.CycleRing
 import com.kikebodi.cyclemonitor.presentation.components.DateText
 import com.kikebodi.cyclemonitor.presentation.components.Figure
+import com.kikebodi.cyclemonitor.presentation.components.LibidoCycleChart
 import com.kikebodi.cyclemonitor.presentation.components.NameDialog
 import com.kikebodi.cyclemonitor.presentation.components.PeriodDatePickerDialog
 import com.kikebodi.cyclemonitor.presentation.components.PhaseDot
@@ -105,6 +106,7 @@ fun PatientScreen(
                         when (message.error) {
                             PeriodDateError.IN_FUTURE -> R.string.error_future
                             PeriodDateError.DUPLICATE -> R.string.error_duplicate
+                            PeriodDateError.TOO_CLOSE -> R.string.error_too_close
                         },
                     ),
                 )
@@ -220,19 +222,15 @@ fun PatientScreen(
         )
     }
 
-    editingId?.let { id ->
-        val item = state.history.firstOrNull { it.periodStart.id == id }
-        if (item == null) {
-            editingId = null
-        } else {
-            PeriodDatePickerDialog(
-                title = stringResource(R.string.picker_edit_title),
-                initialDate = item.periodStart.startDate,
-                today = state.today,
-                onConfirm = { editingId = null; viewModel.correctPeriodStart(id, it) },
-                onDismiss = { editingId = null },
-            )
-        }
+    val editingItem = editingId?.let { id -> state.history.firstOrNull { it.periodStart.id == id } }
+    if (editingItem != null) {
+        PeriodDatePickerDialog(
+            title = stringResource(R.string.picker_edit_title),
+            initialDate = editingItem.periodStart.startDate,
+            today = state.today,
+            onConfirm = { editingId = null; viewModel.correctPeriodStart(editingItem.periodStart.id, it) },
+            onDismiss = { editingId = null },
+        )
     }
 
     if (showRename) {
@@ -365,6 +363,18 @@ private fun FiguresCard(estimate: CycleEstimate, today: LocalDate) {
 @Composable
 private fun ScoresCard(estimate: CycleEstimate) {
     SoftCard(Modifier.fillMaxWidth(), contentPadding = 22.dp) {
+        Text(
+            stringResource(R.string.libido_chart_title).uppercase(),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        LibidoCycleChart(
+            cycleLength = estimate.cycleLength.days,
+            dayOfCycle = estimate.dayOfCycle,
+            curveHeight = 96.dp,
+            detailed = true,
+            modifier = Modifier.padding(top = 4.dp, bottom = 18.dp),
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             ScoreMeter(
                 label = stringResource(R.string.libido_index),
@@ -428,9 +438,13 @@ private fun HistoryCard(
                             style = MaterialTheme.typography.bodyLarge,
                             fontWeight = FontWeight.Medium,
                         )
+                        val days = item.lengthDays
                         Text(
-                            item.lengthDays?.let { pluralStringResource(R.plurals.day_count, it, it) }
-                                ?: stringResource(if (latestIsCurrent) R.string.current_cycle else R.string.last_recorded),
+                            when {
+                                days == null -> stringResource(if (latestIsCurrent) R.string.current_cycle else R.string.last_recorded)
+                                item.countsAsCycle -> pluralStringResource(R.plurals.day_count, days, days)
+                                else -> stringResource(R.string.gap_not_counted, pluralStringResource(R.plurals.day_count, days, days))
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

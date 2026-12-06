@@ -109,7 +109,7 @@ fun confidenceReasons(estimate: CycleEstimate): String {
         },
     )
     val spread = length.variabilityDays.roundToInt()
-    if (spread >= 2) parts += stringResource(R.string.confidence_variability, spread)
+    if (spread >= 2) parts += pluralStringResource(R.plurals.confidence_variability, spread, spread)
     if (estimate.isProjected) {
         parts += pluralStringResource(R.plurals.confidence_projected, estimate.projectedCycles, estimate.projectedCycles)
     }

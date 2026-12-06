@@ -4,6 +4,7 @@ import android.text.format.DateFormat
 import android.text.format.DateUtils
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -34,10 +35,11 @@ object DateText {
     @Composable
     fun range(start: LocalDate, end: LocalDate): String {
         val context = LocalContext.current
+        val locale = LocalConfiguration.current.locales[0]
         fun noonUtc(d: LocalDate) = d.atTime(12, 0).toInstant(ZoneOffset.UTC).toEpochMilli()
         return DateUtils.formatDateRange(
             context,
-            Formatter(StringBuilder(), Locale.getDefault()),
+            Formatter(StringBuilder(), locale),
             noonUtc(start),
             noonUtc(end),
             DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NO_YEAR or DateUtils.FORMAT_ABBREV_MONTH,

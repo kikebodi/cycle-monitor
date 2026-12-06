@@ -18,7 +18,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import com.kikebodi.cyclemonitor.presentation.dashboard.DashboardScreen
 import com.kikebodi.cyclemonitor.presentation.dashboard.DashboardViewModel
 import com.kikebodi.cyclemonitor.presentation.patient.PatientScreen
@@ -39,12 +44,20 @@ class MainActivity : ComponentActivity() {
                 CycleMonitorApp()
             }
         }
+        // Re-read the date while visible, so midnight, clock and time zone changes show up
+        // within a minute. Unchanged dates are ignored by the StateFlow, so nothing recomposes.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                while (true) {
+                    container.todayProvider.refresh()
+                    delay(TODAY_REFRESH_MS)
+                }
+            }
+        }
     }
 
-    override fun onResume() {
-        super.onResume()
-        // The date may have changed while the app was in the background.
-        container.todayProvider.refresh()
+    private companion object {
+        const val TODAY_REFRESH_MS = 30_000L
     }
 }
 

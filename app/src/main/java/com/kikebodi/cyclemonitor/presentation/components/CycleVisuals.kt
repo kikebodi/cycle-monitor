@@ -110,45 +110,6 @@ fun CycleRing(
     }
 }
 
-/** Compact horizontal version of the cycle for dashboard cards. */
-@Composable
-fun CycleStrip(
-    cycleLength: Int,
-    dayOfCycle: Int,
-    modifier: Modifier = Modifier,
-) {
-    val palette = LocalPhasePalette.current
-    val runs = remember(cycleLength) { CycleTimeline(cycleLength).phaseRuns() }
-    val timeline = remember(cycleLength) { CycleTimeline(cycleLength) }
-    val markerFill = MaterialTheme.colorScheme.surface
-
-    Canvas(modifier.fillMaxWidth().height(16.dp)) {
-        val barHeight = 7.dp.toPx()
-        val gap = 3.dp.toPx()
-        val top = (size.height - barHeight) / 2
-        val usable = size.width - gap * (runs.size - 1)
-        var x = 0f
-        runs.forEach { (phase, days) ->
-            val width = usable * days.count() / cycleLength
-            val lived = days.first <= dayOfCycle
-            drawRoundRect(
-                color = palette.of(phase).fill.copy(alpha = if (lived) 1f else 0.4f),
-                topLeft = Offset(x, top),
-                size = Size(width, barHeight),
-                cornerRadius = CornerRadius(barHeight / 2),
-            )
-            x += width + gap
-        }
-
-        val fraction = ((dayOfCycle.coerceAtMost(cycleLength) - 0.5f) / cycleLength)
-        val markerX = (size.width * fraction).coerceIn(size.height / 2, size.width - size.height / 2)
-        val c = Offset(markerX, size.height / 2)
-        drawCircle(Color.Black.copy(alpha = 0.12f), radius = size.height / 2, center = c + Offset(0f, 1.5f))
-        drawCircle(markerFill, radius = size.height / 2, center = c)
-        drawCircle(palette.of(timeline.phaseOf(dayOfCycle)).fill, radius = size.height / 2 - 3.dp.toPx(), center = c)
-    }
-}
-
 @Composable
 fun PhaseDot(phase: CyclePhase, modifier: Modifier = Modifier, size: Dp = 8.dp) {
     Box(

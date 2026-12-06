@@ -92,12 +92,22 @@ object CycleCalculator {
     const val LUTEAL_DAYS = 14
     const val FERTILE_DAYS_BEFORE_OVULATION = 5
 
+    /**
+     * Gaps between recorded starts outside this range are not real cycles: shorter ones are
+     * entry mistakes, longer ones contain periods that were never recorded.
+     */
+    const val MIN_CYCLE_DAYS = 15
+    const val MAX_CYCLE_DAYS = 45
+
+    fun isMeasurableCycle(days: Int): Boolean = days in MIN_CYCLE_DAYS..MAX_CYCLE_DAYS
+
     fun cycleLength(starts: Collection<LocalDate>): CycleLength {
-        val sorted = starts.distinct().sorted()
-        if (sorted.size < 2) {
+        val intervals = starts.distinct().sorted()
+            .zipWithNext { a, b -> ChronoUnit.DAYS.between(a, b).toInt() }
+            .filter(::isMeasurableCycle)
+        if (intervals.isEmpty()) {
             return CycleLength(DEFAULT_CYCLE_LENGTH, CycleLengthSource.DEFAULT, measuredCycles = 0)
         }
-        val intervals = sorted.zipWithNext { a, b -> ChronoUnit.DAYS.between(a, b).toInt() }
         val mean = intervals.average()
         return CycleLength(
             days = mean.roundToInt(),

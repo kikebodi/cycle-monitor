@@ -54,4 +54,29 @@ class PeriodDateValidatorTest {
             PeriodDateValidator.validate(LocalDate.parse("2026-10-01"), existing, today, editingId = 2),
         )
     }
+
+    @Test
+    fun `rejects a date less than 15 days from another start`() {
+        assertEquals(
+            PeriodDateError.TOO_CLOSE,
+            PeriodDateValidator.validate(LocalDate.parse("2026-11-10"), existing, today),
+        )
+        assertEquals(
+            PeriodDateError.TOO_CLOSE,
+            PeriodDateValidator.validate(LocalDate.parse("2026-10-20"), existing, today),
+        )
+    }
+
+    @Test
+    fun `accepts a date exactly 15 days from another start`() {
+        assertNull(PeriodDateValidator.validate(LocalDate.parse("2026-11-16"), existing, today))
+    }
+
+    @Test
+    fun `moving a record near its own old date is allowed`() {
+        // Correcting 1 Nov to 3 Nov must not clash with the record being corrected.
+        assertNull(
+            PeriodDateValidator.validate(LocalDate.parse("2026-11-03"), existing, today, editingId = 2),
+        )
+    }
 }

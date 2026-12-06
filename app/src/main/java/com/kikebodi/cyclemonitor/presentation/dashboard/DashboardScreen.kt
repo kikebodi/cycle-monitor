@@ -53,7 +53,7 @@ import com.kikebodi.cyclemonitor.domain.cycle.CycleCalculator
 import com.kikebodi.cyclemonitor.domain.cycle.CycleEstimate
 import com.kikebodi.cyclemonitor.domain.cycle.CyclePhase
 import com.kikebodi.cyclemonitor.presentation.components.CycleRing
-import com.kikebodi.cyclemonitor.presentation.components.CycleStrip
+import com.kikebodi.cyclemonitor.presentation.components.LibidoCycleChart
 import com.kikebodi.cyclemonitor.presentation.components.DateText
 import com.kikebodi.cyclemonitor.presentation.components.Figure
 import com.kikebodi.cyclemonitor.presentation.components.NameDialog
@@ -236,7 +236,7 @@ private fun PatientCardView(
             )
         } else {
             Spacer(Modifier.height(18.dp))
-            CycleStrip(cycleLength = estimate.cycleLength.days, dayOfCycle = estimate.dayOfCycle)
+            LibidoCycleChart(cycleLength = estimate.cycleLength.days, dayOfCycle = estimate.dayOfCycle)
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Figure(
