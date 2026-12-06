@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Single-colour version for themed icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M55.16,35.04 A19,19 0 0 1 70.58,44.73" android:strokeColor="#000000" android:strokeWidth="7" android:strokeLineCap="round" />
+    <path android:pathData="M71.59,46.82 A19,19 0 0 1 72.75,57.09" android:strokeColor="#000000" android:strokeWidth="7" android:strokeLineCap="round" />
+    <path android:pathData="M72.23,59.35 A19,19 0 0 1 59.35,72.23" android:strokeColor="#000000" android:strokeWidth="7" android:strokeLineCap="round" />
+    <path android:pathData="M57.09,72.75 A19,19 0 0 1 55.16,72.96" android:strokeColor="#000000" android:strokeWidth="7" android:strokeLineCap="round" />
+    <path android:pathData="M52.84,72.96 A19,19 0 0 1 52.84,35.04" android:strokeColor="#000000" android:strokeWidth="7" android:strokeLineCap="round" />
+    <path android:pathData="M54,54m-4,0a4,4 0 1,0 8,0a4,4 0 1,0 -8,0" android:fillColor="#000000" />
+</vector>

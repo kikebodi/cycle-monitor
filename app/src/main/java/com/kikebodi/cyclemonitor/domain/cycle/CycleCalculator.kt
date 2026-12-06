@@ -1,0 +1,121 @@
+package com.kikebodi.cyclemonitor.domain.cycle
+
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+import kotlin.math.roundToInt
+
+enum class CyclePhase { MENSTRUATION, FOLLICULAR, FERTILE, OVULATION, LUTEAL, OVERDUE }
+
+enum class CycleLengthSource {
+    /** Fewer than two recorded starts: the standard 28 days is assumed. */
+    DEFAULT,
+
+    /** Two starts: the one measured interval. */
+    MEASURED,
+
+    /** Three or more starts: the average of the measured intervals. */
+    AVERAGE,
+}
+
+data class CycleLength(
+    val days: Int,
+    val source: CycleLengthSource,
+    val measuredCycles: Int,
+)
+
+/**
+ * Day-number layout of one cycle (day 1 = first day of menstruation).
+ *
+ * Ovulation is placed a fixed luteal phase (14 days) before the next period,
+ * so it moves with the cycle length instead of sitting on day 14.
+ */
+class CycleTimeline(val length: Int) {
+    val ovulationDay: Int = (length - CycleCalculator.LUTEAL_DAYS).coerceAtLeast(1)
+    val fertileStartDay: Int =
+        (ovulationDay - CycleCalculator.FERTILE_DAYS_BEFORE_OVULATION).coerceAtLeast(1)
+
+    fun isFertile(day: Int): Boolean = day in fertileStartDay..ovulationDay
+
+    /** Phase used for display. Where phases overlap in short cycles, ovulation wins, then menstruation. */
+    fun phaseOf(day: Int): CyclePhase = when {
+        day > length -> CyclePhase.OVERDUE
+        day == ovulationDay -> CyclePhase.OVULATION
+        day <= CycleCalculator.MENSTRUATION_DAYS -> CyclePhase.MENSTRUATION
+        isFertile(day) -> CyclePhase.FERTILE
+        day < fertileStartDay -> CyclePhase.FOLLICULAR
+        else -> CyclePhase.LUTEAL
+    }
+
+    /** Consecutive days grouped by display phase, in order. */
+    fun phaseRuns(): List<Pair<CyclePhase, IntRange>> {
+        val runs = mutableListOf<Pair<CyclePhase, IntRange>>()
+        var runStart = 1
+        for (day in 2..length + 1) {
+            if (day > length || phaseOf(day) != phaseOf(runStart)) {
+                runs += phaseOf(runStart) to (runStart until day)
+                runStart = day
+            }
+        }
+        return runs
+    }
+}
+
+data class CycleEstimate(
+    val cycleStart: LocalDate,
+    val cycleLength: CycleLength,
+    val dayOfCycle: Int,
+    val phase: CyclePhase,
+    val isInFertileWindow: Boolean,
+    val nextMenstruation: LocalDate,
+    val ovulation: LocalDate,
+    val fertileWindowStart: LocalDate,
+    val fertileWindowEnd: LocalDate,
+) {
+    val timeline: CycleTimeline get() = CycleTimeline(cycleLength.days)
+    val daysOverdue: Int get() = (dayOfCycle - cycleLength.days).coerceAtLeast(0)
+}
+
+/** Calendar-based estimates only: they are not clinical confirmation of ovulation or fertility. */
+object CycleCalculator {
+    const val DEFAULT_CYCLE_LENGTH = 28
+    const val MENSTRUATION_DAYS = 5
+    const val LUTEAL_DAYS = 14
+    const val FERTILE_DAYS_BEFORE_OVULATION = 5
+
+    fun cycleLength(starts: Collection<LocalDate>): CycleLength {
+        val sorted = starts.distinct().sorted()
+        if (sorted.size < 2) {
+            return CycleLength(DEFAULT_CYCLE_LENGTH, CycleLengthSource.DEFAULT, measuredCycles = 0)
+        }
+        val intervals = sorted.zipWithNext { a, b -> ChronoUnit.DAYS.between(a, b).toInt() }
+        return CycleLength(
+            days = intervals.average().roundToInt(),
+            source = if (intervals.size == 1) CycleLengthSource.MEASURED else CycleLengthSource.AVERAGE,
+            measuredCycles = intervals.size,
+        )
+    }
+
+    /**
+     * Estimate for the cycle that contains [today], based on the latest start on or before it.
+     * Returns null when nothing has been recorded yet.
+     */
+    fun estimate(starts: Collection<LocalDate>, today: LocalDate): CycleEstimate? {
+        val sorted = starts.distinct().sorted()
+        val cycleStart = sorted.lastOrNull { !it.isAfter(today) } ?: return null
+        val length = cycleLength(sorted)
+        val timeline = CycleTimeline(length.days)
+        val day = ChronoUnit.DAYS.between(cycleStart, today).toInt() + 1
+
+        return CycleEstimate(
+            cycleStart = cycleStart,
+            cycleLength = length,
+            dayOfCycle = day,
+            phase = timeline.phaseOf(day),
+            isInFertileWindow = timeline.isFertile(day),
+            nextMenstruation = cycleStart.plusDays(length.days.toLong()),
+            ovulation = cycleStart.plusDays(timeline.ovulationDay - 1L),
+            fertileWindowStart = cycleStart.plusDays(timeline.fertileStartDay - 1L),
+            fertileWindowEnd = cycleStart.plusDays(timeline.ovulationDay - 1L),
+        )
+    }
+}

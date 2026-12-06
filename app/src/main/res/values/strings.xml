@@ -1,3 +1,84 @@
 <resources>
     <string name="app_name">CycleMonitor</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">Patients</string>
+    <string name="search_hint">Search patients</string>
+    <string name="new_patient">New patient</string>
+    <string name="empty_title">No patients yet</string>
+    <string name="empty_body">Add a patient by name, then record the first day of her last period.</string>
+    <string name="no_results">No patient matches “%1$s”</string>
+    <string name="no_period_recorded">No period recorded yet</string>
+    <string name="tap_to_record">Tap to record the first day</string>
+
+    <!-- Phases -->
+    <string name="phase_menstruation">Menstruation</string>
+    <string name="phase_follicular">Follicular</string>
+    <string name="phase_fertile">Fertile window</string>
+    <string name="phase_ovulation">Est. ovulation</string>
+    <string name="phase_luteal">Luteal</string>
+    <string name="phase_overdue">Period late</string>
+    <string name="fertile_now">Fertile window</string>
+
+    <!-- Cycle figures -->
+    <string name="label_day">DAY</string>
+    <string name="of_days">of %1$d</string>
+    <string name="next_period">Next period</string>
+    <string name="ovulation">Ovulation</string>
+    <string name="fertile_window">Fertile window</string>
+    <string name="cycle_length">Cycle length</string>
+    <string name="relative_today">Today</string>
+    <string name="relative_tomorrow">Tomorrow</string>
+    <string name="relative_yesterday">Yesterday</string>
+    <plurals name="in_days">
+        <item quantity="one">In %d day</item>
+        <item quantity="other">In %d days</item>
+    </plurals>
+    <plurals name="days_ago">
+        <item quantity="one">%d day ago</item>
+        <item quantity="other">%d days ago</item>
+    </plurals>
+    <plurals name="days_late">
+        <item quantity="one">%d day late</item>
+        <item quantity="other">%d days late</item>
+    </plurals>
+    <plurals name="day_count">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="length_default">Standard estimate</string>
+    <string name="length_measured">Measured</string>
+    <plurals name="length_average">
+        <item quantity="one">Average of %d cycle</item>
+        <item quantity="other">Average of %d cycles</item>
+    </plurals>
+    <string name="disclaimer">Calendar-based estimates, not a clinical confirmation. Ovulation is placed 14 days before the next expected period and the fertile window covers the 5 days up to it. With one recorded date a 28-day cycle is assumed.</string>
+
+    <!-- Patient -->
+    <string name="record_period">Record period start</string>
+    <string name="recorded_periods">Recorded periods</string>
+    <string name="current_cycle">Current cycle</string>
+    <string name="history_hint">Tap a date to correct it.</string>
+    <string name="empty_cycle_body">Record the first day of her last period to see an estimated cycle.</string>
+    <string name="picker_record_title">First day of period</string>
+    <string name="picker_edit_title">Correct the date</string>
+    <string name="error_future">That date is in the future.</string>
+    <string name="error_duplicate">That date is already recorded.</string>
+    <string name="period_deleted">Date removed</string>
+    <string name="rename">Rename</string>
+    <string name="delete_patient">Delete patient</string>
+    <string name="delete_patient_title">Delete %1$s?</string>
+    <string name="delete_patient_body">Her name and all recorded dates will be permanently removed from this phone.</string>
+
+    <!-- Common -->
+    <string name="name_label">Name</string>
+    <string name="add">Add</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="undo">Undo</string>
+    <string name="back">Back</string>
+    <string name="more_options">More options</string>
+    <string name="clear_search">Clear search</string>
+    <string name="delete_date">Delete date</string>
 </resources>

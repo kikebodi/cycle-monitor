@@ -1,91 +1,87 @@
 package com.kikebodi.cyclemonitor
 
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.tooling.preview.PreviewScreenSizes
-import com.kikebodi.cyclemonitor.ui.theme.CycleMonitorTheme
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.kikebodi.cyclemonitor.presentation.dashboard.DashboardScreen
+import com.kikebodi.cyclemonitor.presentation.dashboard.DashboardViewModel
+import com.kikebodi.cyclemonitor.presentation.patient.PatientScreen
+import com.kikebodi.cyclemonitor.presentation.patient.PatientViewModel
+import com.kikebodi.cyclemonitor.presentation.theme.CycleMonitorTheme
 
 class MainActivity : ComponentActivity() {
+
+    private val container get() = (application as CycleMonitorApplication).container
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Patient data: keep it out of screenshots, screen recordings and the recent-apps preview.
+        window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         setContent {
             CycleMonitorTheme {
                 CycleMonitorApp()
             }
         }
     }
-}
 
-@PreviewScreenSizes
-@Composable
-fun CycleMonitorApp() {
-    var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
-
-    NavigationSuiteScaffold(
-        navigationSuiteItems = {
-            AppDestinations.entries.forEach {
-                item(
-                    icon = {
-                        Icon(
-                            painterResource(it.icon),
-                            contentDescription = it.label
-                        )
-                    },
-                    label = { Text(it.label) },
-                    selected = it == currentDestination,
-                    onClick = { currentDestination = it }
-                )
-            }
-        }
-    ) {
-        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-            Greeting(
-                name = "Android",
-                modifier = Modifier.padding(innerPadding)
-            )
-        }
+    override fun onResume() {
+        super.onResume()
+        // The date may have changed while the app was in the background.
+        container.todayProvider.refresh()
     }
 }
 
-enum class AppDestinations(
-    val label: String,
-    val icon: Int,
-) {
-    HOME("Home", R.drawable.ic_home),
-    FAVORITES("Favorites", R.drawable.ic_favorite),
-    PROFILE("Profile", R.drawable.ic_account_box),
-}
-
+/** Two screens only: the patient list, and one patient. */
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
+private fun CycleMonitorApp() {
+    var openPatientId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val dashboardViewModel: DashboardViewModel = viewModel(factory = DashboardViewModel.Factory)
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    CycleMonitorTheme {
-        Greeting("Android")
+    BackHandler(enabled = openPatientId != null) { openPatientId = null }
+
+    AnimatedContent(
+        targetState = openPatientId,
+        transitionSpec = {
+            val forward = targetState != null
+            val enter = slideInHorizontally(tween(320)) { width -> if (forward) width / 5 else -width / 5 } +
+                fadeIn(tween(260))
+            val exit = slideOutHorizontally(tween(320)) { width -> if (forward) -width / 5 else width / 5 } +
+                fadeOut(tween(200))
+            enter togetherWith exit
+        },
+        label = "screen",
+    ) { patientId ->
+        if (patientId == null) {
+            DashboardScreen(
+                viewModel = dashboardViewModel,
+                onOpenPatient = { openPatientId = it },
+            )
+        } else {
+            val patientViewModel: PatientViewModel = viewModel(
+                key = "patient-$patientId",
+                factory = PatientViewModel.factory(patientId),
+            )
+            PatientScreen(
+                viewModel = patientViewModel,
+                onBack = { openPatientId = null },
+            )
+        }
     }
 }
