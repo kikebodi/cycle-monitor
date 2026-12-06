@@ -41,8 +41,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -237,20 +237,10 @@ private fun PatientCardView(
             CycleStrip(cycleLength = estimate.cycleLength.days, dayOfCycle = estimate.dayOfCycle)
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                val late = estimate.phase == CyclePhase.OVERDUE
                 Figure(
                     label = stringResource(R.string.next_period),
                     value = DateText.short(estimate.nextMenstruation),
-                    caption = if (late) {
-                        pluralStringResource(R.plurals.days_late, estimate.daysOverdue, estimate.daysOverdue)
-                    } else {
-                        relativeDays(estimate.nextMenstruation, today)
-                    },
-                    captionColor = if (late) {
-                        LocalPhasePalette.current.menstruation.content
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
+                    caption = relativeDays(estimate.nextMenstruation, today),
                     modifier = Modifier.weight(1f),
                 )
                 Figure(
@@ -265,22 +255,28 @@ private fun PatientCardView(
                     modifier = Modifier.weight(1.3f),
                 )
             }
+            if (estimate.isProjected) ProjectedNote(estimate, Modifier.padding(top = 12.dp))
         }
     }
+}
+
+/** Says the current cycle is extrapolated, not recorded. */
+@Composable
+fun ProjectedNote(estimate: CycleEstimate, modifier: Modifier = Modifier) {
+    Text(
+        stringResource(R.string.projected_from, DateText.short(estimate.lastRecordedStart)),
+        style = MaterialTheme.typography.bodySmall,
+        fontStyle = FontStyle.Italic,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier,
+    )
 }
 
 /** Current phase chip, plus a fertile chip when the fertile window overlaps another phase. */
 @Composable
 fun PhaseRow(estimate: CycleEstimate, modifier: Modifier = Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        PhaseChip(
-            phase = estimate.phase,
-            text = if (estimate.phase == CyclePhase.OVERDUE) {
-                pluralStringResource(R.plurals.days_late, estimate.daysOverdue, estimate.daysOverdue)
-            } else {
-                null
-            },
-        )
+        PhaseChip(phase = estimate.phase)
         if (estimate.isInFertileWindow && estimate.phase !in setOf(CyclePhase.FERTILE, CyclePhase.OVULATION)) {
             PhaseChip(CyclePhase.FERTILE, text = stringResource(R.string.fertile_now))
         }

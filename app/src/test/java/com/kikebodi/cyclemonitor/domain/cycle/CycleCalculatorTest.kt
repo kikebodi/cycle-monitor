@@ -88,7 +88,6 @@ class CycleCalculatorTest {
         assertEquals(CyclePhase.OVULATION, t.phaseOf(14))
         assertEquals(CyclePhase.LUTEAL, t.phaseOf(15))
         assertEquals(CyclePhase.LUTEAL, t.phaseOf(28))
-        assertEquals(CyclePhase.OVERDUE, t.phaseOf(29))
     }
 
     @Test
@@ -154,9 +153,9 @@ class CycleCalculatorTest {
     fun `recording a new start updates the estimate`() {
         val today = d("2026-12-06")
         val before = CycleCalculator.estimate(listOf(d("2026-10-10")), today)!!
-        assertEquals(58, before.dayOfCycle)
-        assertEquals(CyclePhase.OVERDUE, before.phase)
-        assertEquals(30, before.daysOverdue)
+        assertEquals(d("2026-12-05"), before.cycleStart) // 57 days later: projected two cycles on
+        assertEquals(2, before.projectedCycles)
+        assertEquals(2, before.dayOfCycle)
 
         val after = CycleCalculator.estimate(listOf(d("2026-10-10"), d("2026-11-11")), today)!!
         assertEquals(32, after.cycleLength.days)
@@ -164,7 +163,54 @@ class CycleCalculatorTest {
         assertEquals(26, after.dayOfCycle)
         assertEquals(CyclePhase.LUTEAL, after.phase)
         assertEquals(d("2026-12-13"), after.nextMenstruation)
-        assertEquals(0, after.daysOverdue)
+        assertEquals(0, after.projectedCycles)
+    }
+
+    // --- Projection when no recent period is recorded -------------------------------------
+
+    @Test
+    fun `day after the expected period starts a projected new cycle`() {
+        val e = CycleCalculator.estimate(listOf(d("2026-11-01")), today = d("2026-11-29"))!!
+        assertEquals(1, e.projectedCycles)
+        assertEquals(d("2026-11-29"), e.cycleStart)
+        assertEquals(1, e.dayOfCycle)
+        assertEquals(CyclePhase.MENSTRUATION, e.phase)
+        assertEquals(d("2026-12-27"), e.nextMenstruation)
+    }
+
+    @Test
+    fun `last day of a recorded cycle is not projected`() {
+        val e = CycleCalculator.estimate(listOf(d("2026-11-01")), today = d("2026-11-28"))!!
+        assertEquals(0, e.projectedCycles)
+        assertFalse(e.isProjected)
+        assertEquals(28, e.dayOfCycle)
+        assertEquals(d("2026-11-29"), e.nextMenstruation)
+    }
+
+    @Test
+    fun `a start months ago is projected forward instead of shown as late`() {
+        // Last recorded 11 Jul 2026; 148 days later = 5 whole 28-day cycles + 8 days.
+        val e = CycleCalculator.estimate(listOf(d("2026-07-11")), today = d("2026-12-06"))!!
+        assertEquals(d("2026-07-11"), e.lastRecordedStart)
+        assertEquals(5, e.projectedCycles)
+        assertTrue(e.isProjected)
+        assertEquals(d("2026-11-28"), e.cycleStart)
+        assertEquals(9, e.dayOfCycle)
+        assertEquals(CyclePhase.FERTILE, e.phase)
+        assertEquals(d("2026-12-26"), e.nextMenstruation)
+        assertEquals(d("2026-12-11"), e.ovulation)
+    }
+
+    @Test
+    fun `projection uses the measured average length`() {
+        // Two cycles of 32 days, last start 3 Sep; 94 days later = 2 cycles + 30 days -> day 31.
+        val starts = listOf(d("2026-07-01"), d("2026-08-02"), d("2026-09-03"))
+        val e = CycleCalculator.estimate(starts, today = d("2026-12-06"))!!
+        assertEquals(32, e.cycleLength.days)
+        assertEquals(2, e.projectedCycles)
+        assertEquals(d("2026-11-06"), e.cycleStart)
+        assertEquals(31, e.dayOfCycle)
+        assertEquals(d("2026-12-08"), e.nextMenstruation)
     }
 
     @Test
@@ -175,7 +221,8 @@ class CycleCalculatorTest {
 
         val corrected = CycleCalculator.estimate(listOf(d("2026-10-01"), d("2026-11-01")), today)!!
         assertEquals(31, corrected.cycleLength.days)
-        assertEquals(36, corrected.dayOfCycle)
+        assertEquals(d("2026-12-02"), corrected.cycleStart)
+        assertEquals(5, corrected.dayOfCycle)
     }
 
     @Test

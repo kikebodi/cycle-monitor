@@ -71,6 +71,7 @@ import com.kikebodi.cyclemonitor.presentation.components.SoftCard
 import com.kikebodi.cyclemonitor.presentation.components.cycleLengthSourceText
 import com.kikebodi.cyclemonitor.presentation.components.relativeDays
 import com.kikebodi.cyclemonitor.presentation.dashboard.PhaseRow
+import com.kikebodi.cyclemonitor.presentation.dashboard.ProjectedNote
 import com.kikebodi.cyclemonitor.presentation.theme.LocalPhasePalette
 import java.time.LocalDate
 
@@ -187,6 +188,7 @@ fun PatientScreen(
                 item(key = "history") {
                     HistoryCard(
                         history = state.history,
+                        latestIsCurrent = state.estimate?.isProjected != true,
                         onEdit = { editingId = it.periodStart.id },
                         onDelete = { viewModel.deletePeriodStart(it.periodStart) },
                     )
@@ -260,6 +262,7 @@ private fun Header(state: PatientUiState) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
             )
+            if (estimate.isProjected) ProjectedNote(estimate, Modifier.padding(top = 2.dp))
         }
     }
 }
@@ -315,18 +318,12 @@ private fun RingCard(estimate: CycleEstimate?) {
 
 @Composable
 private fun FiguresCard(estimate: CycleEstimate, today: LocalDate) {
-    val late = estimate.phase == CyclePhase.OVERDUE
     SoftCard(Modifier.fillMaxWidth(), contentPadding = 22.dp) {
         Row {
             Figure(
                 label = stringResource(R.string.next_period),
                 value = DateText.short(estimate.nextMenstruation),
-                caption = if (late) {
-                    pluralStringResource(R.plurals.days_late, estimate.daysOverdue, estimate.daysOverdue)
-                } else {
-                    relativeDays(estimate.nextMenstruation, today)
-                },
-                captionColor = if (late) LocalPhasePalette.current.menstruation.content else MaterialTheme.colorScheme.onSurfaceVariant,
+                caption = relativeDays(estimate.nextMenstruation, today),
                 large = true,
                 modifier = Modifier.weight(1f),
             )
@@ -363,6 +360,7 @@ private fun FiguresCard(estimate: CycleEstimate, today: LocalDate) {
 @Composable
 private fun HistoryCard(
     history: List<HistoryItem>,
+    latestIsCurrent: Boolean,
     onEdit: (HistoryItem) -> Unit,
     onDelete: (HistoryItem) -> Unit,
 ) {
@@ -403,7 +401,7 @@ private fun HistoryCard(
                         )
                         Text(
                             item.lengthDays?.let { pluralStringResource(R.plurals.day_count, it, it) }
-                                ?: stringResource(R.string.current_cycle),
+                                ?: stringResource(if (latestIsCurrent) R.string.current_cycle else R.string.last_recorded),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

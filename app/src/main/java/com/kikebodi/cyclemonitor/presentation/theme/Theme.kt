@@ -32,7 +32,6 @@ data class PhasePalette(
     val fertile: PhaseStyle,
     val ovulation: PhaseStyle,
     val luteal: PhaseStyle,
-    val overdue: PhaseStyle,
 ) {
     fun of(phase: CyclePhase): PhaseStyle = when (phase) {
         CyclePhase.MENSTRUATION -> menstruation
@@ -40,7 +39,6 @@ data class PhasePalette(
         CyclePhase.FERTILE -> fertile
         CyclePhase.OVULATION -> ovulation
         CyclePhase.LUTEAL -> luteal
-        CyclePhase.OVERDUE -> overdue
     }
 }
 
@@ -49,7 +47,6 @@ private val Lavender = Color(0xFFC6B8EC)
 private val SoftGreen = Color(0xFFAEDDBB)
 private val StrongGreen = Color(0xFF3BA36A)
 private val Amber = Color(0xFFF3C278)
-private val Stone = Color(0xFFCBC3BD)
 
 private val LightPhases = PhasePalette(
     menstruation = PhaseStyle(Coral, Color(0xFFFCE7E3), Color(0xFFB04A3E)),
@@ -57,7 +54,6 @@ private val LightPhases = PhasePalette(
     fertile = PhaseStyle(SoftGreen, Color(0xFFE5F4E9), Color(0xFF2D7A4C)),
     ovulation = PhaseStyle(StrongGreen, Color(0xFFD6EFDF), Color(0xFF1E6B40)),
     luteal = PhaseStyle(Amber, Color(0xFFFCF0DC), Color(0xFF94620F)),
-    overdue = PhaseStyle(Stone, Color(0xFFF0ECE9), Color(0xFF6F6761)),
 )
 
 private val DarkPhases = PhasePalette(
@@ -66,7 +62,6 @@ private val DarkPhases = PhasePalette(
     fertile = PhaseStyle(SoftGreen, Color(0xFF1F3327), Color(0xFFBDE6C8)),
     ovulation = PhaseStyle(StrongGreen, Color(0xFF173A26), Color(0xFF7BD3A0)),
     luteal = PhaseStyle(Amber, Color(0xFF3A2E1A), Color(0xFFF6D29A)),
-    overdue = PhaseStyle(Color(0xFF8E8680), Color(0xFF2E2B29), Color(0xFFCFC7C1)),
 )
 
 val LocalPhasePalette = staticCompositionLocalOf { LightPhases }

@@ -65,7 +65,6 @@ fun CyclePhase.labelRes(): Int = when (this) {
     CyclePhase.FERTILE -> R.string.phase_fertile
     CyclePhase.OVULATION -> R.string.phase_ovulation
     CyclePhase.LUTEAL -> R.string.phase_luteal
-    CyclePhase.OVERDUE -> R.string.phase_overdue
 }
 
 @Composable

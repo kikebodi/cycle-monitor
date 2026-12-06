@@ -4,7 +4,7 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.roundToInt
 
-enum class CyclePhase { MENSTRUATION, FOLLICULAR, FERTILE, OVULATION, LUTEAL, OVERDUE }
+enum class CyclePhase { MENSTRUATION, FOLLICULAR, FERTILE, OVULATION, LUTEAL }
 
 enum class CycleLengthSource {
     /** Fewer than two recorded starts: the standard 28 days is assumed. */
@@ -38,7 +38,6 @@ class CycleTimeline(val length: Int) {
 
     /** Phase used for display. Where phases overlap in short cycles, ovulation wins, then menstruation. */
     fun phaseOf(day: Int): CyclePhase = when {
-        day > length -> CyclePhase.OVERDUE
         day == ovulationDay -> CyclePhase.OVULATION
         day <= CycleCalculator.MENSTRUATION_DAYS -> CyclePhase.MENSTRUATION
         isFertile(day) -> CyclePhase.FERTILE
@@ -61,7 +60,11 @@ class CycleTimeline(val length: Int) {
 }
 
 data class CycleEstimate(
+    /** Start of the cycle containing today: recorded, or projected from the last recorded start. */
     val cycleStart: LocalDate,
+    val lastRecordedStart: LocalDate,
+    /** Whole cycles assumed to have passed since [lastRecordedStart]; 0 when the cycle start is recorded. */
+    val projectedCycles: Int,
     val cycleLength: CycleLength,
     val dayOfCycle: Int,
     val phase: CyclePhase,
@@ -72,7 +75,7 @@ data class CycleEstimate(
     val fertileWindowEnd: LocalDate,
 ) {
     val timeline: CycleTimeline get() = CycleTimeline(cycleLength.days)
-    val daysOverdue: Int get() = (dayOfCycle - cycleLength.days).coerceAtLeast(0)
+    val isProjected: Boolean get() = projectedCycles > 0
 }
 
 /** Calendar-based estimates only: they are not clinical confirmation of ovulation or fertility. */
@@ -96,18 +99,25 @@ object CycleCalculator {
     }
 
     /**
-     * Estimate for the cycle that contains [today], based on the latest start on or before it.
-     * Returns null when nothing has been recorded yet.
+     * Estimate for the cycle that contains [today]. Returns null when nothing has been recorded yet.
+     *
+     * No pregnancy or delay is assumed: when no period has been recorded for longer than one cycle,
+     * cycles are assumed to have kept repeating at the estimated length since the last recorded start.
      */
     fun estimate(starts: Collection<LocalDate>, today: LocalDate): CycleEstimate? {
         val sorted = starts.distinct().sorted()
-        val cycleStart = sorted.lastOrNull { !it.isAfter(today) } ?: return null
+        val lastRecorded = sorted.lastOrNull { !it.isAfter(today) } ?: return null
         val length = cycleLength(sorted)
         val timeline = CycleTimeline(length.days)
-        val day = ChronoUnit.DAYS.between(cycleStart, today).toInt() + 1
+        val elapsed = ChronoUnit.DAYS.between(lastRecorded, today).toInt()
+        val projectedCycles = elapsed / length.days
+        val cycleStart = lastRecorded.plusDays(projectedCycles.toLong() * length.days)
+        val day = elapsed - projectedCycles * length.days + 1
 
         return CycleEstimate(
             cycleStart = cycleStart,
+            lastRecordedStart = lastRecorded,
+            projectedCycles = projectedCycles,
             cycleLength = length,
             dayOfCycle = day,
             phase = timeline.phaseOf(day),

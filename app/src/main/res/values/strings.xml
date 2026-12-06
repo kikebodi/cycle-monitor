@@ -17,7 +17,6 @@
     <string name="phase_fertile">Fertile window</string>
     <string name="phase_ovulation">Est. ovulation</string>
     <string name="phase_luteal">Luteal</string>
-    <string name="phase_overdue">Period late</string>
     <string name="fertile_now">Fertile window</string>
 
     <!-- Cycle figures -->
@@ -38,10 +37,6 @@
         <item quantity="one">%d day ago</item>
         <item quantity="other">%d days ago</item>
     </plurals>
-    <plurals name="days_late">
-        <item quantity="one">%d day late</item>
-        <item quantity="other">%d days late</item>
-    </plurals>
     <plurals name="day_count">
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
@@ -52,12 +47,14 @@
         <item quantity="one">Average of %d cycle</item>
         <item quantity="other">Average of %d cycles</item>
     </plurals>
-    <string name="disclaimer">Calendar-based estimates, not a clinical confirmation. Ovulation is placed 14 days before the next expected period and the fertile window covers the 5 days up to it. With one recorded date a 28-day cycle is assumed.</string>
+    <string name="disclaimer">Calendar-based estimates, not a clinical confirmation. Ovulation is placed 14 days before the next expected period and the fertile window covers the 5 days up to it. With one recorded date a 28-day cycle is assumed. If no newer period is recorded, regular cycles are assumed to continue (no pregnancy or delay).</string>
 
     <!-- Patient -->
     <string name="record_period">Record period start</string>
     <string name="recorded_periods">Recorded periods</string>
     <string name="current_cycle">Current cycle</string>
+    <string name="last_recorded">Last recorded</string>
+    <string name="projected_from">Projected from the last recorded period, %1$s</string>
     <string name="history_hint">Tap a date to correct it.</string>
     <string name="empty_cycle_body">Record the first day of her last period to see an estimated cycle.</string>
     <string name="picker_record_title">First day of period</string>
